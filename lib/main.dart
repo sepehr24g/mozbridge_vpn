@@ -43,18 +43,18 @@ class _MozBridgeAppState extends State<MozBridgeApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MozBridge VPN',
+      title: 'Sepita VPN',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8B5CF6),
+          seedColor: const Color(0xFF0EA5E9),
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0F172A),
+        scaffoldBackgroundColor: const Color(0xFF090F1A),
         cardTheme: const CardThemeData(
-          color: Color(0xFF1E293B),
+          color: Color(0xFF131D2E),
           elevation: 0,
         ),
       ),
@@ -65,8 +65,22 @@ class _MozBridgeAppState extends State<MozBridgeApp> {
           builder: (context, _) {
             return Scaffold(
               appBar: AppBar(
-                title: const Text('MozBridge VPN'),
-                backgroundColor: const Color(0xFF0F172A),
+                title: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/images/sepita_logo.png',
+                        width: 28,
+                        height: 28,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text('Sepita VPN'),
+                  ],
+                ),
+                backgroundColor: const Color(0xFF090F1A),
                 actions: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),

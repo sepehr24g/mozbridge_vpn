@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.mozbridge" "\0"
-            VALUE "FileDescription", "mozbridge_vpn" "\0"
+            VALUE "CompanyName", "Sepita VPN" "\0"
+            VALUE "FileDescription", "Sepita VPN" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "mozbridge_vpn" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.mozbridge. All rights reserved." "\0"
+            VALUE "InternalName", "Sepita VPN" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Sepita VPN. All rights reserved." "\0"
             VALUE "OriginalFilename", "mozbridge_vpn.exe" "\0"
-            VALUE "ProductName", "mozbridge_vpn" "\0"
+            VALUE "ProductName", "Sepita VPN" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

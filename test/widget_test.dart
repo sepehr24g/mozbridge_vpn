@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const MozBridgeApp());
     await tester.pump();
 
-    expect(find.text('MozBridge VPN'), findsOneWidget);
+    expect(find.text('Sepita VPN'), findsOneWidget);
     expect(find.text('اتصال'), findsOneWidget);
     expect(find.text('سرورها'), findsOneWidget);
     expect(find.text('Mozilla VPN'), findsOneWidget);
