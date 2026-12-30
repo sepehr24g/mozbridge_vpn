@@ -34,6 +34,7 @@ class SingBoxConfigBuilder {
     MozillaProfile? mozillaProfile,
     SingBoxConfigOptions options = const SingBoxConfigOptions(),
   }) {
+    final endpoints = <Map<String, dynamic>>[];
     final outbounds = <Map<String, dynamic>>[];
 
     switch (mode) {
@@ -48,7 +49,7 @@ class SingBoxConfigBuilder {
         if (mozillaProfile == null) {
           throw ArgumentError('mozillaProfile is required for ConnectionMode.mozillaDirect');
         }
-        outbounds.add(mozillaProfile.toSingBoxOutbound(tag: 'proxy'));
+        endpoints.add(mozillaProfile.toSingBoxEndpoint(tag: 'proxy'));
         break;
 
       case ConnectionMode.mozillaChained:
@@ -57,16 +58,15 @@ class SingBoxConfigBuilder {
             'Both freeServer and mozillaProfile are required for ConnectionMode.mozillaChained',
           );
         }
-        // Mozilla VPN outbound routes through 'relay' (the Iran-working free server).
-        outbounds.add(
-          mozillaProfile.toSingBoxOutbound(tag: 'proxy', detourTag: 'relay'),
+        // Mozilla VPN WireGuard endpoint routes through 'relay' (the Iran-working free server).
+        endpoints.add(
+          mozillaProfile.toSingBoxEndpoint(tag: 'proxy', detourTag: 'relay'),
         );
         outbounds.add(freeServer.toSingBoxOutbound(tag: 'relay'));
         break;
     }
 
     outbounds.add({'type': 'direct', 'tag': 'direct'});
-    outbounds.add({'type': 'block', 'tag': 'block'});
 
     final inbounds = <Map<String, dynamic>>[
       {
@@ -74,7 +74,6 @@ class SingBoxConfigBuilder {
         'tag': 'mixed-in',
         'listen': '127.0.0.1',
         'listen_port': options.mixedPort,
-        'sniff': true,
       },
     ];
 
@@ -87,11 +86,11 @@ class SingBoxConfigBuilder {
         'mtu': 1420,
         'auto_route': true,
         'strict_route': true,
-        'sniff': true,
       });
     }
 
     final routeRules = <Map<String, dynamic>>[
+      {'action': 'sniff'},
       {'protocol': 'dns', 'action': 'hijack-dns'},
       {'ip_is_private': true, 'outbound': 'direct'},
     ];
@@ -103,7 +102,7 @@ class SingBoxConfigBuilder {
       });
     }
 
-    return {
+    final config = <String, dynamic>{
       'log': {
         'level': options.logLevel,
         'timestamp': true,
@@ -111,14 +110,15 @@ class SingBoxConfigBuilder {
       'dns': {
         'servers': [
           {
+            'type': 'https',
             'tag': 'dns-remote',
-            'address': 'https://1.1.1.1/dns-query',
+            'server': '1.1.1.1',
             'detour': 'proxy',
           },
           {
+            'type': 'udp',
             'tag': 'dns-direct',
-            'address': '223.5.5.5',
-            'detour': 'direct',
+            'server': '223.5.5.5',
           },
         ],
         'rules': [
@@ -131,13 +131,17 @@ class SingBoxConfigBuilder {
         'final': 'dns-remote',
       },
       'inbounds': inbounds,
+      if (endpoints.isNotEmpty) 'endpoints': endpoints,
       'outbounds': outbounds,
       'route': {
         'rules': routeRules,
         'final': 'proxy',
         'auto_detect_interface': true,
+        'default_domain_resolver': 'dns-direct',
       },
     };
+
+    return config;
   }
 
   static String buildJson({

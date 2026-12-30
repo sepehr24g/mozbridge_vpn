@@ -27,29 +27,35 @@ class MozillaProfile {
     this.cityName,
   });
 
-  /// Converts this Mozilla VPN WireGuard profile into a sing-box WireGuard outbound.
-  /// If [detourTag] is provided, WireGuard UDP/TCP traffic is routed through that outbound
-  /// (e.g., an Iran-working VLESS/Trojan relay).
-  Map<String, dynamic> toSingBoxOutbound({
-    String tag = 'mozilla-vpn',
+  /// Converts this Mozilla VPN WireGuard profile into a sing-box 1.11+/1.14+
+  /// `wireguard` endpoint object.
+  /// If [detourTag] is provided, WireGuard traffic is routed through that outbound
+  /// (e.g., an Iran-working VLESS/Trojan/SS relay).
+  Map<String, dynamic> toSingBoxEndpoint({
+    String tag = 'proxy',
     String? detourTag,
   }) {
-    final outbound = <String, dynamic>{
+    final endpoint = <String, dynamic>{
       'type': 'wireguard',
       'tag': tag,
-      'server': endpointHost,
-      'server_port': endpointPort,
-      'local_address': localAddresses,
+      'address': localAddresses,
       'private_key': privateKey,
-      'peer_public_key': peerPublicKey,
       'mtu': mtu,
+      'peers': [
+        {
+          'address': endpointHost,
+          'port': endpointPort,
+          'public_key': peerPublicKey,
+          'allowed_ips': ['0.0.0.0/0', '::/0'],
+        },
+      ],
     };
 
     if (detourTag != null && detourTag.isNotEmpty) {
-      outbound['detour'] = detourTag;
+      endpoint['detour'] = detourTag;
     }
 
-    return outbound;
+    return endpoint;
   }
 
   Map<String, dynamic> toJson() => {

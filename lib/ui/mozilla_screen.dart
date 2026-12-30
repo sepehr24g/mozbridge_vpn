@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../core/mozilla/mozilla_vpn_service.dart';
 import '../core/state/vpn_controller.dart';
 
 class MozillaScreen extends StatelessWidget {
@@ -27,15 +25,38 @@ class MozillaScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'برای اتصال به سرورهای Mozilla VPN در ایران، فایل کانفیگ WireGuard (.conf) استخراج‌شده از Mozilla VPN (یا ابزار mozwire) را وارد کنید و در صفحه اصلی حالت «Mozilla + دور زدن فیلتر» را انتخاب نمایید.',
+                  'می‌توانید مستقیم با اکانت فایرفاکس وارد شوید تا سرورهای Mozilla VPN به صورت خودکار دریافت شوند، یا فایل WireGuard (.conf) را وارد کنید. (اگر صفحه ورود موزیلا در ایران باز نشد، ابتدا به یک «سرور رایگان» وصل شوید و سپس وارد اکانت شوید.)',
                   style: TextStyle(fontSize: 13, color: Colors.white70),
                 ),
+                if (controller.mozillaEmail != null) ...[
+                  const SizedBox(height: 10),
+                  Chip(
+                    avatar: const Icon(Icons.verified_user, size: 16, color: Color(0xFF22C55E)),
+                    label: Text('متصل به حساب: ${controller.mozillaEmail}'),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    FilledButton.icon(
+                    if (controller.isMozillaLoggingIn)
+                      OutlinedButton.icon(
+                        onPressed: controller.cancelMozillaLogin,
+                        icon: const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        label: const Text('در انتظار ورود مرورگر... (لغو)'),
+                      )
+                    else
+                      FilledButton.icon(
+                        onPressed: () => _loginWithBrowser(context),
+                        icon: const Icon(Icons.open_in_browser),
+                        label: const Text('ورود با اکانت فایرفاکس'),
+                      ),
+                    OutlinedButton.icon(
                       onPressed: () => _pickConfFile(context),
                       icon: const Icon(Icons.upload_file),
                       label: const Text('وارد کردن فایل .conf'),
@@ -44,15 +65,6 @@ class MozillaScreen extends StatelessWidget {
                       onPressed: () => _showPasteConfDialog(context),
                       icon: const Icon(Icons.paste),
                       label: const Text('چسباندن متن WireGuard'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        final pkce = MozillaVpnService.createPkceLogin();
-                        final uri = Uri.parse(pkce.loginUrl);
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
-                      },
-                      icon: const Icon(Icons.open_in_browser),
-                      label: const Text('ورود با اکانت فایرفاکس'),
                     ),
                   ],
                 ),
@@ -184,5 +196,26 @@ class MozillaScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _loginWithBrowser(BuildContext context) async {
+    try {
+      await controller.loginWithMozillaBrowser();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'ورود موفق! ${controller.mozillaProfiles.length} سرور Mozilla VPN دریافت شد.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('خطا در ورود Mozilla VPN: $e')),
+        );
+      }
+    }
   }
 }

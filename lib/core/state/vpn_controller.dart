@@ -27,6 +27,8 @@ class VpnController extends ChangeNotifier {
 
   bool isFetching = false;
   bool isPinging = false;
+  bool isMozillaLoggingIn = false;
+  String? mozillaEmail;
   int pingCompleted = 0;
   int pingTotal = 0;
   String? lastError;
@@ -239,6 +241,41 @@ class VpnController extends ChangeNotifier {
       await _mozillaService.saveSelectedProfileId(selectedMozillaProfile?.id);
     }
     await _mozillaService.saveProfiles(mozillaProfiles);
+    notifyListeners();
+  }
+
+  Future<void> loginWithMozillaBrowser() async {
+    if (isMozillaLoggingIn) return;
+    isMozillaLoggingIn = true;
+    lastError = null;
+    notifyListeners();
+
+    try {
+      final core = await _engine.getCorePath();
+      final useProxy = connectionState == VpnConnectionState.connected ? mixedPort : null;
+      final result = await _mozillaService.loginAndFetchServers(
+        singBoxExecutable: core,
+        localProxyPort: useProxy,
+      );
+      mozillaEmail = result.email;
+      mozillaProfiles = result.profiles;
+      if (mozillaProfiles.isNotEmpty) {
+        selectedMozillaProfile = mozillaProfiles.first;
+        await _mozillaService.saveSelectedProfileId(selectedMozillaProfile!.id);
+      }
+      await _mozillaService.saveProfiles(mozillaProfiles);
+    } catch (e) {
+      lastError = e.toString();
+      rethrow;
+    } finally {
+      isMozillaLoggingIn = false;
+      notifyListeners();
+    }
+  }
+
+  void cancelMozillaLogin() {
+    _mozillaService.cancelPendingLogin();
+    isMozillaLoggingIn = false;
     notifyListeners();
   }
 

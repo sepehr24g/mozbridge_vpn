@@ -105,15 +105,18 @@ Endpoint = 185.213.154.68:51820
         options: const SingBoxConfigOptions(mixedPort: 10808, bypassIran: true),
       );
 
+      final endpoints = config['endpoints'] as List;
+      final wgEndpoint = endpoints.first as Map<String, dynamic>;
       final outbounds = config['outbounds'] as List;
-      final proxyOutbound = outbounds.first as Map<String, dynamic>;
-      final relayOutbound = outbounds[1] as Map<String, dynamic>;
+      final relayOutbound = outbounds.first as Map<String, dynamic>;
+      final dnsServers = (config['dns'] as Map)['servers'] as List;
 
-      expect(proxyOutbound['type'], 'wireguard');
-      expect(proxyOutbound['tag'], 'proxy');
-      expect(proxyOutbound['detour'], 'relay');
+      expect(wgEndpoint['type'], 'wireguard');
+      expect(wgEndpoint['tag'], 'proxy');
+      expect(wgEndpoint['detour'], 'relay');
       expect(relayOutbound['type'], 'vless');
       expect(relayOutbound['tag'], 'relay');
+      expect((dnsServers.first as Map)['type'], 'https');
     });
   });
 
