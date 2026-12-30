@@ -99,6 +99,7 @@ class ProxyUriParser {
         final tls = <String, dynamic>{
           'enabled': true,
           'server_name': q['sni']?.isNotEmpty == true ? q['sni'] : host,
+          if (q['allowInsecure'] == '1' || q['insecure'] == '1') 'insecure': true,
         };
         if (q['fp']?.isNotEmpty == true) {
           tls['utls'] = {'enabled': true, 'fingerprint': q['fp']};

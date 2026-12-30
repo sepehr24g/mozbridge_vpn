@@ -102,6 +102,9 @@ class DesktopSingBoxEngine implements VpnEngine {
       }
 
       _log('Starting sing-box ($corePath)...');
+      final recentErrors = <String>[];
+      int? earlyExitCode;
+
       _process = await Process.start(
         corePath,
         ['run', '-c', configFile.path],
@@ -113,9 +116,13 @@ class DesktopSingBoxEngine implements VpnEngine {
       });
       _process!.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
         _log(line);
+        if (line.contains('FATAL') || line.contains('ERROR') || line.contains('Access is denied')) {
+          recentErrors.add(line);
+        }
       });
 
       _process!.exitCode.then((code) async {
+        earlyExitCode = code;
         _log('sing-box exited with code $code');
         if (_systemProxyApplied) {
           await _clearWindowsSystemProxy();
@@ -127,6 +134,18 @@ class DesktopSingBoxEngine implements VpnEngine {
           _setState(VpnConnectionState.disconnected);
         }
       });
+
+      // Give sing-box a moment to validate config / open TUN or listen port.
+      await Future.delayed(const Duration(milliseconds: 650));
+      if (earlyExitCode != null && earlyExitCode != 0) {
+        final detail = recentErrors.isNotEmpty
+            ? recentErrors.join('\n')
+            : 'sing-box با کد $earlyExitCode بسته شد.';
+        final tunHint = (enableTun && Platform.isWindows)
+            ? '\nراهنما: حالت TUN در ویندوز نیاز به اجرای برنامه با Run as administrator دارد. برای اتصال بدون ادمین، در تب تنظیمات «حالت TUN» را خاموش کنید.'
+            : '';
+        throw Exception('$detail$tunHint');
+      }
 
       if (Platform.isWindows && !enableTun) {
         await _setWindowsSystemProxy('127.0.0.1:$mixedPort');

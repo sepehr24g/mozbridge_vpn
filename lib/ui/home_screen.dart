@@ -176,22 +176,40 @@ class HomeScreen extends StatelessWidget {
                         'لاگ هسته sing-box',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      TextButton.icon(
-                        onPressed: () {
-                          try {
-                            final json = controller.buildCurrentConfigJson();
-                            Clipboard.setData(ClipboardData(text: json));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('کانفیگ sing-box کپی شد')),
-                            );
-                          } catch (e) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('خطا: $e')),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.copy, size: 16),
-                        label: const Text('کپی کانفیگ JSON'),
+                      Row(
+                        children: [
+                          TextButton.icon(
+                            onPressed: controller.logs.isEmpty
+                                ? null
+                                : () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: controller.logs.join('\n')),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('لاگ‌ها کپی شدند')),
+                                    );
+                                  },
+                            icon: const Icon(Icons.article_outlined, size: 16),
+                            label: const Text('کپی لاگ'),
+                          ),
+                          TextButton.icon(
+                            onPressed: () {
+                              try {
+                                final json = controller.buildCurrentConfigJson();
+                                Clipboard.setData(ClipboardData(text: json));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('کانفیگ sing-box کپی شد')),
+                                );
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('خطا: $e')),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.copy, size: 16),
+                            label: const Text('کپی کانفیگ JSON'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
